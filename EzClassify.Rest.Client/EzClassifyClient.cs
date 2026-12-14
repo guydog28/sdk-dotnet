@@ -68,15 +68,15 @@ public sealed record ContextCacheOptions
 /// calling application on Context requests so the runtime can count its usage.
 /// It is not a credential.</para>
 ///
-/// <para>Every call finishes within the request timeout, the
-/// <see cref="HttpClient.Timeout"/> of the transport: 100 seconds on the
-/// <see cref="HttpClient"/> the client creates for a base URL, and whatever
-/// a supplied one is set to when the client is built. A supplied client whose
-/// timeout is <see cref="Timeout.InfiniteTimeSpan"/>, a common setup when a
-/// resilience handler such as Polly owns per-try timeouts, gets the same
-/// 100 seconds as the whole-request deadline. The deadline covers
-/// sending, the response and the whole body, including a handler or body
-/// stream that ignores cancellation. A call that runs past it throws
+/// <para>The client reads <see cref="HttpClient.Timeout"/> at construction
+/// and applies it to each HTTP request, including the full response body.
+/// The default is 100 seconds, also used when a supplied client's timeout
+/// is <see cref="Timeout.InfiniteTimeSpan"/>. A scheme read may first fetch
+/// the Context description to resolve the version. Each request gets its
+/// own timeout.</para>
+///
+/// <para>When a request times out, the client stops waiting even if the
+/// handler or body stream ignores cancellation. It throws
 /// <see cref="EzClassifyClientException"/> whose
 /// <see cref="Exception.InnerException"/> is a <see cref="TimeoutException"/>.
 /// A caller's <see cref="CancellationToken"/> that fires first still wins and
